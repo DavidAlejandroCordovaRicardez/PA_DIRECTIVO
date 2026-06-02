@@ -3,283 +3,483 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Agregar Actividad</title>
+  <title>Registro de Actividades</title>
   <style>
     *{box-sizing:border-box;margin:0;padding:0;}
     body{font-family:Arial,sans-serif;font-size:13px;background:#f0f0f0;color:#222;}
 
-    header{background:#1a5c2a;color:white;padding:10px 20px;
-           display:flex;align-items:center;gap:14px;}
-    .logo{width:50px;height:50px;background:white;border-radius:50%;
-          display:flex;align-items:center;justify-content:center;
-          font-weight:bold;color:#1a5c2a;font-size:11px;text-align:center;flex-shrink:0;}
+    header{background:#1a5c2a;color:white;padding:10px 20px;display:flex;align-items:center;gap:14px;}
+    .logo{width:50px;height:50px;background:white;border-radius:50%;display:flex;align-items:center;
+          justify-content:center;font-weight:bold;color:#1a5c2a;font-size:11px;text-align:center;flex-shrink:0;}
     header h1{font-size:19px;letter-spacing:1px;}
     header p{font-size:11px;opacity:.85;margin-top:2px;}
 
-    .main{max-width:640px;margin:24px auto;padding:0 15px;}
+    .main{max-width:1100px;margin:15px auto;padding:0 15px;}
+    .panel-top{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:0;}
 
-    .aviso{display:none;background:#d4edda;border:1px solid #c3e6cb;
-           color:#155724;padding:12px 16px;border-radius:4px;
-           margin-bottom:16px;font-size:13px;font-weight:bold;}
+    /* CALENDARIO */
+    .calendario{background:#fff;border:1px solid #ccc;border-radius:4px;flex:1;min-width:480px;}
+    .cal-nav{background:#e8e8e8;display:flex;align-items:center;gap:8px;
+             padding:5px 10px;border-bottom:1px solid #ccc;}
+    .cal-nav .mes{font-weight:bold;font-size:13px;min-width:170px;text-align:center;}
+    .cal-dias{display:grid;grid-template-columns:repeat(7,1fr);}
+    .dh{background:#1a5c2a;color:white;text-align:center;padding:5px 2px;font-size:12px;font-weight:bold;}
+    .dc{text-align:center;padding:7px 2px;cursor:pointer;border-top:1px solid #eee;
+        font-size:12px;transition:background .15s;user-select:none;}
+    .dc:hover{background:#d4edda;}
+    .dc.hoy{background:#1a5c2a;color:white;font-weight:bold;border-radius:3px;}
+    .dc.sel{background:#ffd700;font-weight:bold;border-radius:3px;}
+    .dc.tiene::after{content:'●';display:block;font-size:8px;color:#1a5c2a;margin-top:1px;}
+    .dc.hoy.tiene::after,.dc.sel.tiene::after{color:white;}
 
-    .card{background:white;border-radius:6px;border:1px solid #ccc;
-          box-shadow:0 2px 10px rgba(0,0,0,.1);}
-    .card-hdr{background:#1a5c2a;color:white;padding:10px 16px;
-              border-radius:6px 6px 0 0;font-size:15px;font-weight:bold;
-              display:flex;justify-content:space-between;align-items:center;}
-    .card-hdr a{color:white;font-size:12px;text-decoration:none;
-                background:rgba(255,255,255,.2);padding:3px 10px;border-radius:3px;}
-    .card-hdr a:hover{background:rgba(255,255,255,.35);}
-    .card-body{padding:18px;}
-    .card-ftr{padding:12px 18px;border-top:1px solid #eee;
-              display:flex;justify-content:flex-end;gap:10px;
-              background:#fafafa;border-radius:0 0 6px 6px;}
+    /* PANEL IMPRIMIR */
+    .p-imp{background:#fff;border:1px solid #ccc;border-radius:4px;padding:12px;min-width:210px;}
+    .p-imp h3{font-size:12px;color:#1a5c2a;margin-bottom:8px;
+              border-bottom:1px solid #ddd;padding-bottom:4px;}
+    .p-imp label{font-size:12px;display:block;margin-bottom:3px;}
+    .p-imp input[type=date]{width:100%;padding:4px;border:1px solid #ccc;
+                            border-radius:3px;font-size:12px;margin-bottom:8px;}
 
-    .fr{margin-bottom:14px;}
-    .fr label{display:block;font-size:12px;font-weight:bold;margin-bottom:4px;color:#333;}
-    .fr input,.fr textarea{width:100%;padding:7px 9px;border:1px solid #ccc;
-      border-radius:3px;font-size:12px;font-family:Arial,sans-serif;}
-    .fr input:focus,.fr textarea:focus{outline:none;border-color:#1a5c2a;
-      box-shadow:0 0 0 2px rgba(26,92,42,.15);}
-    .fr textarea{resize:vertical;height:90px;}
-    .char{text-align:right;font-size:11px;color:#888;margin-top:3px;}
+    /* AGENDA */
+    .agenda-hdr{background:#1a5c2a;color:white;padding:7px 12px;margin-top:12px;
+                display:flex;justify-content:space-between;align-items:center;
+                border-radius:4px 4px 0 0;}
+    .agenda-hdr span{font-size:13px;font-weight:bold;}
 
-    /* Tip debajo del nombre */
-    .tip{font-size:11px;color:#888;margin-top:3px;}
+    /* TABLA */
+    .twrap{background:#fff;border:1px solid #ccc;border-top:none;
+           border-radius:0 0 4px 4px;overflow-x:auto;}
+    table{
+  width:100%;
+  border-collapse:collapse;
+  table-layout:fixed;
+}
+    thead tr{background:#1a5c2a;color:white;}
+    thead th{padding:6px 8px;text-align:center;font-size:12px;}
+    tbody tr:nth-child(even){background:#f7f7f7;}
+    tbody tr:hover{background:#e8f5e9;}
+    tbody td{
+  padding:6px 8px;
+  font-size:12px;
+  vertical-align:middle;
+  border-bottom:1px solid #eee;
+  white-space:normal;
+  overflow-wrap:anywhere;
+}
+    .td-desc{
+  max-width:340px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+}
+    .badge{display:inline-block;background:#d4edda;color:#155724;
+           border-radius:10px;padding:2px 9px;font-size:11px;}
+    .vacio{text-align:center;color:#888;padding:22px;font-style:italic;}
 
-    .dos-col{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
-    .tres-col{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;}
-
-    .seccion{font-size:11px;font-weight:bold;color:#1a5c2a;
-             text-transform:uppercase;letter-spacing:.5px;
-             border-bottom:1px solid #d4edda;padding-bottom:4px;
-             margin-bottom:12px;margin-top:4px;}
-
-    .btn{border:none;border-radius:3px;cursor:pointer;padding:8px 20px;
-         font-size:13px;font-weight:bold;}
+    /* BOTONES */
+    .btn{border:none;border-radius:3px;cursor:pointer;padding:5px 13px;font-size:12px;}
+    .bv{background:#1a5c2a;color:white;font-weight:bold;}
+    .bv:hover{background:#145022;}
+    .ba{background:#ffd700;color:#222;font-weight:bold;}
+    .ba:hover{background:#e6c200;}
     .bg{background:#888;color:white;}
-    .bg:hover{background:#666;}
-
-    .btn-agregar{background:#1a5c2a;color:white;border:none;border-radius:4px;
-      padding:10px 28px;font-size:14px;font-weight:bold;cursor:pointer;
-      display:inline-flex;align-items:center;gap:8px;
-      box-shadow:0 2px 6px rgba(0,0,0,.2);transition:background .15s,transform .1s;}
-    .btn-agregar:hover{background:#145022;transform:translateY(-1px);}
-    .btn-agregar:active{transform:translateY(0);}
+    .br{background:#c0392b;color:white;font-size:11px;padding:3px 8px;}
+    .br:hover{background:#a93226;}
   </style>
 </head>
 <body>
 
 <header>
-  <div class="logo">PA</div>
   <div>
     <h1>PROCURADURÍA AGRARIA</h1>
-    <p>DESARROLLO TERRITORIAL — Nueva Actividad</p>
   </div>
 </header>
 
 <div class="main">
 
-  <div id="aviso"
+  <div class="panel-top">
+
+    <!-- CALENDARIO SEMANAL -->
+    <div class="calendario">
+      <div class="cal-nav">
+        <button class="btn bg" onclick="cambiarSemana(-1)">◀ Anterior</button>
+        <span class="mes" id="calMes"></span>
+        <button class="btn bg" onclick="cambiarSemana(1)">Siguiente ▶</button>
+        <button class="btn bv" style="margin-left:auto" onclick="irHoy()">HOY</button>
+      </div>
+      <div class="cal-dias" id="calDias"></div>
+    </div>
+
+    <!-- PANEL IMPRIMIR -->
+    <div class="p-imp">
+      <h3>🖨 Rango para imprimir</h3>
+      <label>Del:</label>
+      <input type="date" id="impDesde"/>
+      <label>Al:</label>
+      <input type="date" id="impHasta"/>
+      <button class="btn bv" style="width:100%;margin-top:2px"
+              onclick="irImprimir()">IMPRIMIR / DESCARGAR</button>
+    </div>
+
+  </div>
+<div id="mensaje"
      style="display:none;
             background:#d4edda;
             color:#155724;
             border:1px solid #c3e6cb;
-            padding:12px;
+            padding:10px;
+            margin-bottom:10px;
             border-radius:4px;
-            margin-bottom:15px;
             font-weight:bold;">
 </div>
 
-  <div class="card">
-    <div class="card-hdr">
-      <span>📋 Registrar Nueva Actividad</span>
-      <a href="index.html">← Volver al calendario</a>
-    </div>
+  <!-- AGENDA DEL DÍA -->
+  <div class="agenda-hdr">
+    <span id="agendaTitulo">Agenda del día — selecciona una fecha</span>
+    <a href="agregar.html" class="btn ba" style="text-decoration:none">
+      + Agregar actividad
+    </a>
+  </div>
+  <div class="twrap">
+    <table>
+      <thead>
+  <tr>
+    <th>INICIO</th>
+    <th>TÉRMINO</th>
+    <th>NOMBRE</th>
+    <th>ACTIVIDAD</th>
+    <th class="td-desc">DESCRIPCIÓN</th>
+    <th>RESULTADO</th>
+    <th>ELIMINAR</th>
+  </tr>
+</thead>
+      <tbody id="tablaBody">
+        '<tr><td colspan="8" class="vacio">Sin actividades registradas para este día.</td></tr>';
+      </tbody>
+    </table>
+  </div>
 
-    <div class="card-body">
-
-      <!-- ── DATOS DEL FUNCIONARIO ── -->
-      <div class="seccion">👤 Datos del funcionario</div>
-
-      <div class="fr">
-        <label>Nombre completo <span style="color:red">*</span></label>
-        <input type="text" id="fNombre"
-               placeholder="Apellido Apellido Nombre"
-               oninput="guardarNombreLS()"/>
-        <div class="tip">💡 Tu nombre se recuerda para la próxima vez.</div>
-      </div>
-
-     
-
-      <!-- ── DATOS DE LA ACTIVIDAD ── -->
-      <div class="seccion">📋 Datos de la actividad</div>
-
-      <div class="fr">
-        <label>Fecha <span style="color:red">*</span></label>
-        <input type="date" id="fFecha"/>
-      </div>
-
-      <div class="fr">
-  <label>Actividad <span style="color:red">*</span></label>
-  <input
-    type="text"
-    id="fActividad"
-    placeholder="Escribe la actividad"
-    required
-  />
 </div>
 
-      <div class="dos-col">
-        <div class="fr">
-          <label>Hora inicio <span style="color:red">*</span></label>
-          <input type="time" id="fInicio" value="09:00"/>
-        </div>
-        <div class="fr">
-          <label>Hora término <span style="color:red">*</span></label>
-          <input type="time" id="fTermino" value="15:00"/>
-        </div>
-      </div>
-
-      <div class="fr">
-        <label>Descripción <span style="color:red">*</span>
-          <span style="font-weight:normal;color:#888">(máx. 250 caracteres)</span>
-        </label>
-        <textarea id="fDesc" maxlength="250"
-          placeholder="Describe la actividad realizada..."
-          oninput="document.getElementById('chars').textContent=250-this.value.length">
-        </textarea>
-        <div class="char"><span id="chars">250</span> caracteres restantes</div>
-      </div>
-
-      <div class="fr">
-        <label>Resultado / Observaciones</label>
-        <input type="text" id="fResultado"
-               placeholder="Ej: Actividad completada satisfactoriamente"/>
-      </div>
-
-    </div><!-- /card-body -->
-
-    <div class="card-ftr">
-      <button class="btn bg" onclick="limpiarForm()">🗑 Limpiar</button>
-      <a href="index.html" class="btn bg"
-         style="text-decoration:none;display:inline-flex;align-items:center;">
-        Cancelar
-      </a>
-      <button class="btn-agregar" onclick="guardarActividad()">
-        ✔ AGREGAR ACTIVIDAD
-      </button>
-    </div>
-
-  </div><!-- /card -->
-</div><!-- /main -->
 <script>
 const API_URL =
-"https://script.google.com/macros/s/AKfycbx5K3T4GVVXWIcI2qVLNxF7JYTqOi1E_exQI2r6tTI1hDeTsnoC605h9cTsalpPf1vbhg/exec"
+"https://script.google.com/macros/s/AKfycbx5K3T4GVVXWIcI2qVLNxF7JYTqOi1E_exQI2r6tTI1hDeTsnoC605h9cTsalpPf1vbhg/exec";
+
+
 const DB = {
-  async save(act){
 
-    const form = new FormData();
+  async getFecha(fecha){
 
-    form.append("nombre", act.nombre);
-    form.append("fecha", act.fecha);
-    form.append("inicio", act.inicio);
-    form.append("termino", act.termino);
-    form.append("tipo", act.tipo);
-    form.append("descripcion", act.descripcion);
-    form.append("resultado", act.resultado);
-    form.append("camioneta", act.camioneta);
-    form.append("folio", act.folio);
-    form.append("placas", act.placas);
+  const r = await fetch(API_URL);
+  const datos = await r.json();
 
-    await fetch(API_URL,{
-      method:"POST",
-      body: form
-    });
+  console.log(datos);
 
-    return true;
-  }
-};
-function guardarNombreLS(){
-  const nombre = document.getElementById('fNombre').value.trim();
-  if(nombre) localStorage.setItem('pa_nombre', nombre);
+  const lista = [];
+
+  datos.slice(1).forEach((fila,i)=>{
+
+let fechaExcel = String(fila[3] || "").trim();
+
+if(fechaExcel.includes("T")){
+  fechaExcel = fechaExcel.split("T")[0];
 }
 
+if(fechaExcel === fecha){
 
+  lista.push({
+    id: fila[0],
 
-function getFechaActiva(){
-  return localStorage.getItem('pa_fecha') ||
-         new Date().toISOString().split('T')[0];
-}
+    nombre: fila[2],
+    fecha: fila[3],
 
-function limpiarForm(confirmar=true){
+    inicio: fila[4],
+    termino: fila[5],
 
-  if(confirmar && !confirm('¿Limpiar todos los campos?')) return;
+    tipo: fila[6],
+    descripcion: fila[7],
 
-  document.getElementById('fNombre').value = '';
-  document.getElementById('fFecha').value = getFechaActiva();
-  document.getElementById('fInicio').value = '09:00';
-  document.getElementById('fTermino').value = '15:00';
-  document.getElementById('fActividad').value = '';
-  document.getElementById('fDesc').value = '';
-  document.getElementById('fResultado').value = '';
-  document.getElementById('fCamioneta').value = '';
-  document.getElementById('fFolio').value = '';
-  document.getElementById('fPlacas').value = '';
-
-  document.getElementById('chars').textContent = '250';
-}
-
-async function guardarActividad(){
-
-  const nombre = document.getElementById('fNombre').value.trim();
-  const fecha = document.getElementById('fFecha').value;
-  const inicio = document.getElementById('fInicio').value;
-  const termino = document.getElementById('fTermino').value;
-  const desc = document.getElementById('fDesc').value.trim();
-  const resultado = document.getElementById('fResultado').value.trim();
-  const actividad = document.getElementById('fActividad').value.trim();
-
-  if(!nombre) return alert('Escribe tu nombre');
-  if(!fecha) return alert('Selecciona una fecha');
-  if(!actividad) return alert('Escribe una actividad');
-
-  await DB.save({
-    nombre,
-    fecha,
-    inicio,
-    termino,
-    tipo: actividad,
-    descripcion: desc,
-    resultado,
+    resultado: fila[8],
   });
 
-  localStorage.setItem('pa_nombre', nombre);
-  localStorage.setItem('pa_fecha', fecha);
+}
 
-  const aviso = document.getElementById("aviso");
+  });
+  
 
-aviso.innerHTML = "✅ Actividad guardada correctamente";
-aviso.style.display = "block";
+  return lista;
+  },
 
-window.scrollTo({
-  top: 0,
-  behavior: "smooth"
-});
+  async fechasConActividad(){
 
-limpiarForm(false);
+    const r = await fetch(API_URL);
+    const datos = await r.json();
 
-setTimeout(() => {
-  window.location.href = "index.html";
-}, 1500);
+    const fechas = [];
+
+    for(let i=0;i<datos.length;i++){
+      if(datos[i][2]){
+  let fecha = String(datos[i][2]);
+
+  if(fecha.includes("T")){
+    fecha = fecha.split("T")[0];
+  }
+
+  fechas.push(fecha);
+
+} 
+    }
+
+    return [...new Set(fechas)];
+  },
+
+  async delete(id){
+
+  const form = new FormData();
+
+  form.append("action","delete");
+  form.append("id",id);
+
+  const r = await fetch(API_URL,{
+    method:"POST",
+    body: form
+  });
+
+  return await r.json();
+}
+};
+
+function fmtFecha(d){
+
+  const year = d.getFullYear();
+  const month = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+
+  return `${year}-${month}-${day}`;
+}
+
+function parseFecha(s){
+
+  const [y,m,d] = s.split('-').map(Number);
+
+  return new Date(y,m-1,d,12,0,0);
+}
+
+function formatearHora(valor){
+
+  if(!valor) return "—";
+
+  const d = new Date(valor);
+
+  return d.toLocaleTimeString('es-MX',{
+    hour:'2-digit',
+    minute:'2-digit'
+  });
+}
+
+function labelLargo(s){
+  return parseFecha(s).toLocaleDateString('es-MX',{
+    weekday:'long',
+    year:'numeric',
+    month:'long',
+    day:'numeric'
+  });
+}
+
+let semanaOffset=0;
+let fechaActiva=fmtFecha(new Date());
+
+const DIAS_HDR=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+
+function inicioSemana(ref){
+  const d=new Date(ref);
+  const dow=d.getDay();
+  d.setDate(d.getDate()+(dow===0?-6:1-dow));
+  return d;
+}
+
+async function renderCal(){
+
+  const hoy=new Date();
+  const base=new Date(hoy);
+
+  base.setDate(base.getDate()+semanaOffset*7);
+
+  const lun=inicioSemana(base);
+  const fin=new Date(lun);
+
+  fin.setDate(fin.getDate()+6);
+
+  const mL=lun.toLocaleDateString('es-MX',{
+    month:'long',
+    year:'numeric'
+  });
+
+  const mF=fin.toLocaleDateString('es-MX',{
+    month:'long',
+    year:'numeric'
+  });
+
+  document.getElementById('calMes').textContent=
+    (mL===mF?mL:mL+' / '+mF)
+    .replace(/^\w/,c=>c.toUpperCase());
+
+  const activas = await DB.fechasConActividad();
+
+  const cont=document.getElementById('calDias');
+  cont.innerHTML='';
+
+  DIAS_HDR.forEach(d=>{
+    const h=document.createElement('div');
+    h.className='dh';
+    h.textContent=d;
+    cont.appendChild(h);
+  });
+
+  for(let i=0;i<7;i++){
+
+    const d=new Date(lun);
+    d.setDate(d.getDate()+i);
+
+    const fStr=fmtFecha(d);
+
+    const c=document.createElement('div');
+
+    c.className='dc';
+    c.textContent=d.getDate();
+
+    if(fStr===fmtFecha(hoy)) c.classList.add('hoy');
+    if(fStr===fechaActiva) c.classList.add('sel');
+    if(activas.includes(fStr)) c.classList.add('tiene');
+
+    c.onclick=()=>selDia(fStr);
+
+    cont.appendChild(c);
+  }
+}
+
+async function selDia(f){
+
+  fechaActiva=f;
+
+  localStorage.setItem('pa_fecha',f);
+
+  await renderCal();
+  await renderTabla();
+
+  document.getElementById('agendaTitulo').textContent=
+    'Agenda del día: '+labelLargo(f);
+}
+
+function cambiarSemana(d){
+  semanaOffset+=d;
+  renderCal();
+}
+
+function irHoy(){
+  semanaOffset=0;
+  selDia(fmtFecha(new Date()));
+}
+
+async function renderTabla(){
+
+  const lista=await DB.getFecha(fechaActiva);
+
+  const tbody=document.getElementById('tablaBody');
+
+  tbody.innerHTML='';
+
+  if(!lista.length){
+
+    tbody.innerHTML=
+    '<tr><td colspan="9" class="vacio">Sin actividades registradas para este día.</td></tr>';
+
+    return;
+  }
+
+  lista.forEach(act=>{
+
+    const tr=document.createElement('tr');
+
+    tr.innerHTML=`
+  <td style="text-align:center">${formatearHora(act.inicio)}</td>
+  <td style="text-align:center">${formatearHora(act.termino)}</td>
+  <td>${act.nombre || '—'}</td>
+  <td style="text-align:center">
+    <span class="badge">${act.tipo}</span>
+  </td>
+  <td class="td-desc">${act.descripcion}</td>
+  <td>${act.resultado||'—'}</td>
+  <td>
+  <button
+    class="btn br"
+    onclick="eliminarActividad('${act.id}')">
+    ✕
+  </button>
+</td>
+`;
+
+    tbody.appendChild(tr);
+  });
+}
+async function eliminarActividad(id){
+
+  if(!confirm("¿Eliminar esta actividad?")){
+    return;
+  }
+
+  const resp = await DB.delete(id);
+
+  if(resp.ok){
+
+    const msg = document.getElementById("mensaje");
+
+    msg.style.display = "block";
+    msg.textContent = "✅ Actividad eliminada correctamente";
+
+    setTimeout(()=>{
+      location.reload();
+    },1500);
+
+  }else{
+
+    alert(resp.mensaje || "No se pudo eliminar");
+
+  }
+}
+
+function irImprimir(){
+
+  const desde=document.getElementById('impDesde').value;
+  const hasta=document.getElementById('impHasta').value;
+
+  if(!desde || !hasta){
+    alert('Selecciona el rango de fechas.');
+    return;
+  }
+
+  if(desde>hasta){
+    alert('La fecha "Del" no puede ser mayor que "Al".');
+    return;
+  }
+
+  window.location.href=
+    `imprimir.html?desde=${desde}&hasta=${hasta}`;
 }
 
 window.addEventListener('DOMContentLoaded',()=>{
-  document.getElementById('fFecha').value = getFechaActiva();
+
+  fechaActiva=
+    localStorage.getItem('pa_fecha') ||
+    fmtFecha(new Date());
+
+  const hoy=fmtFecha(new Date());
+
+  document.getElementById('impDesde').value=hoy;
+  document.getElementById('impHasta').value=hoy;
+
+  selDia(fechaActiva);
 });
-</script>
-
-
 </script>
 </body>
 </html>
